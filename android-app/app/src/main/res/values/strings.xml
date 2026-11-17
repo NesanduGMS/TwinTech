@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">TwinTech NetProbe</string>
+    <string name="channel_name">Measurement run</string>
+</resources>
