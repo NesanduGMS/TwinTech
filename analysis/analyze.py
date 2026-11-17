@@ -230,9 +230,9 @@ def plot_heatmap(per_cp_all, out):
     """Weak-spot map by checkpoint (GPS is unreliable indoors, so this is the primary map)."""
     pv = per_cp_all.pivot_table(index=["mode", "period"], columns="point_id", values="speed_median")
     pv = pv.reindex(columns=range(1, 9))
-    fig, ax = plt.subplots(figsize=(10, 0.6 * len(pv) + 1.8))
+    fig, ax = plt.subplots(figsize=(12, 0.6 * len(pv) + 2.0))
     im = ax.imshow(pv.values, aspect="auto", cmap="RdYlGn")
-    ax.set_xticks(range(8), [f"{k}\n{v}" for k, v in CHECKPOINTS.items()], fontsize=8)
+    ax.set_xticks(range(8), [f"{k}\n" + v.replace(" ", "\n", 1) for k, v in CHECKPOINTS.items()], fontsize=8)
     ax.set_yticks(range(len(pv)), [f"{m} / {p}" for m, p in pv.index])
     for i in range(pv.shape[0]):
         for j in range(pv.shape[1]):

@@ -56,7 +56,18 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
             val missing = res.filterValues { !it }.keys.filter { it != Manifest.permission.POST_NOTIFICATIONS }
+            val hasLocation = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
             if (missing.isEmpty()) startRun()
+            else if (!hasLocation) AlertDialog.Builder(this)
+                // The foreground service is of type "location"; Android 14+ refuses to start it
+                // without location permission, so a run cannot start without it.
+                .setTitle("Location permission required")
+                .setMessage("NetProbe needs precise location to tag samples and to run in the " +
+                    "background during a walk. Grant it in Settings → Apps → TwinTech NetProbe.")
+                .setPositiveButton("OK", null)
+                .show()
             else AlertDialog.Builder(this)
                 .setTitle("Permissions needed")
                 .setMessage(
