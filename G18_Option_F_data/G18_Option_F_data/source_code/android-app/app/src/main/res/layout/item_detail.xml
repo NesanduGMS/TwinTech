@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingVertical="7dp">
+
+    <TextView
+        android:id="@+id/dLabel"
+        style="@style/NP.Muted"
+        android:layout_width="88dp"
+        android:layout_height="wrap_content"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/dValue"
+        style="@style/NP.Body"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fontFeatureSettings="tnum"
+        android:text="—" />
+</LinearLayout>
