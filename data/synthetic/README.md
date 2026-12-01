@@ -30,6 +30,8 @@ python analyze.py --raw ../data/synthetic/walks --server-log ../data/synthetic/s
 
 ## What the model includes
 
+- The counterbalanced 3-day schedule (both networks in each session, order swapped; repetition = day).
+
 - The 8-checkpoint route with ~45 s at each point and realistic walking times; the three
   phones are carried together, so they share the same fading but each has its own receiver
   offset (A36 −2.5 dB, A15 −5.5 dB Wi-Fi) and modem.

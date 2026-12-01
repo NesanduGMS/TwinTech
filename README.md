@@ -89,6 +89,21 @@ Data use: a 1 MB download every 5 s is about **12 MB per minute per phone**. A 2
 cellular walk is about 240 MB per phone (about 0.7 GB for three phones). If that is too much,
 set *Download every N* to 2 and state it in the report.
 
+### Walk schedule (counterbalanced)
+
+Each day has one off-peak and one peak session. In each session walk the route on **both**
+networks back to back, and swap the order between sessions and days, so neither network is
+always walked first. Repetition = day.
+
+| Day | 10:00–12:00 | 20:00–23:00 | Repetition |
+|---|---|---|---|
+| 1 | Wi-Fi → cellular | cellular → Wi-Fi | 1 |
+| 2 | cellular → Wi-Fi | Wi-Fi → cellular | 2 |
+| 3 | Wi-Fi → cellular | cellular → Wi-Fi | 3 |
+
+`analyze.py` adds `day` and `order_in_session` to `run_inventory.csv` and writes
+`order_check.csv` (each network walked 1st vs 2nd) to show whether the order mattered.
+
 ## 4. CSV format
 
 One row per sample (`row_type=sample`) or event (`row_type=event`). Main columns:
@@ -125,6 +140,17 @@ change, signal vs latency/speed correlations and scatter plots, phone comparison
 heatmap + GPS map, drop/switch event list with recovery time, a timeline per walk, a run
 inventory to confirm all 36 files are present, and a phone-vs-server speed cross-check.
 Every chart has a CSV table with the same numbers (the table view for the report).
+
+### Report
+
+```
+python make_report.py --in ../data/out
+```
+
+builds `data/out/report/report.pdf` (two-column A4, ~4 pages) from the analysis tables and
+plots; every number and the expectation check (E1–E6) is computed from the data. Run on
+`../data/out_synthetic` it builds `report_DRY_RUN.pdf`, bannered and watermarked as simulated,
+for checking layout only.
 
 ### Simulated dataset (for testing only)
 

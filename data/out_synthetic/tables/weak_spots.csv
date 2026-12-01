@@ -1,9 +1,10 @@
 data_source,mode,period,point_id,checkpoint,reasons
-SIMULATED,cellular,offpeak,4,Stairwell,signal -106.6 < -105 dBm
-SIMULATED,cellular,offpeak,6,Common room,signal -106.9 < -105 dBm; speed 9.0 < 50% of route median
-SIMULATED,cellular,peak,4,Stairwell,signal -105.6 < -105 dBm; speed 7.9 < 50% of route median
-SIMULATED,cellular,peak,6,Common room,signal -107.3 < -105 dBm; speed 5.7 < 50% of route median
-SIMULATED,wifi,offpeak,4,Stairwell,signal -75.8 < -75 dBm
-SIMULATED,wifi,offpeak,8,Outside ~30 m,signal -81.5 < -75 dBm; speed 7.7 < 50% of route median; 31% samples failed
-SIMULATED,wifi,peak,4,Stairwell,signal -75.8 < -75 dBm
-SIMULATED,wifi,peak,8,Outside ~30 m,signal -84.0 < -75 dBm; 30% samples failed
+SIMULATED,cellular,offpeak,1,Our room,signal -105.3 < -105 dBm
+SIMULATED,cellular,offpeak,4,Stairwell,signal -105.6 < -105 dBm; speed 10.1 < 50% of route median
+SIMULATED,cellular,offpeak,6,Common room,signal -106.5 < -105 dBm; speed 11.5 < 50% of route median
+SIMULATED,cellular,peak,4,Stairwell,signal -106.0 < -105 dBm; speed 7.5 < 50% of route median
+SIMULATED,cellular,peak,6,Common room,signal -106.9 < -105 dBm; speed 7.4 < 50% of route median
+SIMULATED,wifi,offpeak,4,Stairwell,signal -75.6 < -75 dBm
+SIMULATED,wifi,offpeak,8,Outside ~30 m,signal -81.7 < -75 dBm; speed 8.0 < 50% of route median; 29% samples failed
+SIMULATED,wifi,peak,4,Stairwell,signal -75.1 < -75 dBm
+SIMULATED,wifi,peak,8,Outside ~30 m,signal -83.6 < -75 dBm; 37% samples failed

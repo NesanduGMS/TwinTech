@@ -6,6 +6,8 @@ Produces the same files the real study produces:
   - 36 walk logs = 2 networks x 2 periods x 3 repetitions x 3 phones, in the exact CSV
     format the Android app writes (same 46 columns, events, checkpoints, errors)
   - server_log_SIM.csv in the probe server's format (for the speed cross-check)
+  - walks follow the counterbalanced 3-day schedule in SCHEDULE below (both networks in
+    each session, order swapped between sessions and days; repetition = day)
 
 Use it to test analyze.py and to lay out the report's tables and figures before the
 real walks are done.
@@ -575,16 +577,39 @@ def simulate_phone(pr, server_rows):
 
 
 # ----------------------------------------------------------------------------- main
+# Counterbalanced field schedule: every day has one off-peak and one peak session, each
+# session walks the route on BOTH networks back to back, and the order is swapped between
+# sessions and between days, so neither network is always measured first (or later, when
+# the hostel is getting busier). Repetition = day.
+#
+#   Day | 10:00-12:00 (off-peak) | 20:00-23:00 (peak) | Repetition
+#    1  | Wi-Fi -> cellular      | cellular -> Wi-Fi  | 1
+#    2  | cellular -> Wi-Fi      | Wi-Fi -> cellular  | 2
+#    3  | Wi-Fi -> cellular      | cellular -> Wi-Fi  | 3
+SCHEDULE = [
+    # (repetition, day of Nov 2026, off-peak order, peak order)
+    (1, 23, ("wifi", "cellular"), ("cellular", "wifi")),
+    (2, 24, ("cellular", "wifi"), ("wifi", "cellular")),
+    (3, 25, ("wifi", "cellular"), ("cellular", "wifi")),
+]
+SESSIONS = {
+    # period: (window start h, first walk starts within this many minutes, window end h)
+    "offpeak": (10, (5, 30), 12),
+    "peak": (20, (5, 40), 23),
+}
+SWITCH_GAP_MIN = (8, 18)   # minutes between walks: switch radios, re-test server, walk back to room 1
+
+
 def walk_plan():
-    """12 walks: each condition 3 times on different days (week of 23 Nov 2026)."""
-    days = [datetime(2026, 11, d, tzinfo=TZ) for d in (23, 24, 25, 26, 27, 28)]
+    """12 walks over 3 days: [(mode, period, rep, order, session_start_dt, first_start_min)]."""
     plan = []
-    for rep in (1, 2, 3):
-        wifi_day, cell_day = days[2 * rep - 2], days[2 * rep - 1]
-        plan += [("wifi", "offpeak", rep, wifi_day, (10, 5), (11, 20)),
-                 ("wifi", "peak", rep, wifi_day, (20, 10), (22, 20)),
-                 ("cellular", "offpeak", rep, cell_day, (10, 5), (11, 20)),
-                 ("cellular", "peak", rep, cell_day, (20, 10), (22, 20))]
+    for rep, day, off_order, peak_order in SCHEDULE:
+        d = datetime(2026, 11, day, tzinfo=TZ)
+        for period, order in (("offpeak", off_order), ("peak", peak_order)):
+            h0, first_window, _ = SESSIONS[period]
+            for i, mode in enumerate(order):
+                plan.append(dict(mode=mode, period=period, rep=rep, order=i + 1,
+                                 session=d.replace(hour=h0), first_window=first_window))
     return plan
 
 
@@ -604,11 +629,19 @@ def main():
 
     server = []
     n_rows = n_files = 0
-    for mode, period, rep, day, (h0, m0), (h1, m1) in walk_plan():
-        lo = day.replace(hour=h0, minute=m0)
-        hi = day.replace(hour=h1, minute=m1)
-        start = lo + timedelta(seconds=float(rng.uniform(0, (hi - lo).total_seconds())))
+    prev_end = None
+    for wp in walk_plan():
+        mode, period, rep = wp["mode"], wp["period"], wp["rep"]
+        if wp["order"] == 1:
+            lo, hi = wp["first_window"]
+            start = wp["session"] + timedelta(minutes=float(rng.uniform(lo, hi)))
+        else:   # second walk of the session starts after the first one ends
+            start = prev_end + timedelta(minutes=float(rng.uniform(*SWITCH_GAP_MIN)))
         walk = Walk(rng, mode, period, rep, start)
+        prev_end = start + timedelta(seconds=walk.route_end + 30)
+        _, _, h_end = SESSIONS[period]
+        if prev_end > wp["session"].replace(hour=h_end):
+            raise SystemExit(f"walk {mode} {period} r{rep} would end after {h_end}:00")
         for label, spec in PHONES.items():
             pr = PhoneRun(walk, label, spec, rng)
             srv = []

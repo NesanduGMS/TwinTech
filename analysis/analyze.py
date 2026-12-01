@@ -13,7 +13,9 @@ Reads every NetProbe CSV in --raw and writes to --out:
   tables/weak_spots.csv                  checkpoints flagged weak
   tables/events.csv                      drops / switches / recoveries with place and time
   tables/recovery_summary.csv            drops per walk and recovery time per network x phone
-  tables/run_inventory.csv               one line per log file (walk), to check 36 files
+  tables/run_inventory.csv               one line per log file (walk), to check 36 files,
+                                         with day and order_in_session (1st / 2nd network)
+  tables/order_check.csv                 per network x period: walked 1st vs 2nd in the session
   tables/server_crosscheck.csv           (with --server-log) phone vs server speed per download
   plots/*.png                            every plot has a table above as its data twin
 
@@ -233,7 +235,21 @@ def inventory(df):
         samples=("row_type", lambda x: (x == "sample").sum()),
         checkpoints_seen=("point_id", lambda x: int(x[x > 0].nunique())),
     ).reset_index()
-    return inv.sort_values(["mode", "period", "repetition", "phone"])
+    # Counterbalanced schedule: each session (day x period) walks both networks back to back.
+    # order_in_session = 1 for the network walked first in that session, 2 for the second.
+    inv["day"] = inv["start"].astype(str).str[:10]
+    first = inv.groupby(["day", "period", "mode"])["start"].min().rename("walk_start").reset_index()
+    first["order_in_session"] = first.groupby(["day", "period"])["walk_start"].rank(method="dense").astype(int)
+    inv = inv.merge(first[["day", "period", "mode", "order_in_session"]], on=["day", "period", "mode"])
+    return inv.sort_values(["day", "period", "order_in_session", "phone"])
+
+
+def order_check(s, inv):
+    """Does the network walked first in a session do better or worse than when walked second?"""
+    m = s.merge(inv[["source_file", "day", "order_in_session"]], on="source_file")
+    out = summarise(m, ["mode", "period", "order_in_session"])
+    walks = m.groupby(["mode", "period", "order_in_session"])["day"].nunique().rename("sessions")
+    return out.merge(walks.reset_index(), on=["mode", "period", "order_in_session"])
 
 
 def server_crosscheck(df, server_log):
@@ -570,9 +586,11 @@ def main():
         if df.empty:
             raise SystemExit("Only test runs found; use --include-test to analyse them.")
 
-    write_table(inventory(df), tables, "run_inventory.csv")
+    inv = inventory(df)
+    write_table(inv, tables, "run_inventory.csv")
 
     s = df[(df.row_type == "sample") & (df.point_id > 0)]
+    write_table(order_check(s, inv), tables, "order_check.csv")
     write_table(summarise(s, ["mode", "period"]), tables, "overview_by_condition.csv")
     per_cp = summarise(s, ["mode", "period", "phone", "point_id", "checkpoint"])
     write_table(per_cp, tables, "summary_per_checkpoint.csv")
