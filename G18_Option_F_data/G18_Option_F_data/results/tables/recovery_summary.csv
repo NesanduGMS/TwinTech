@@ -1,0 +1,13 @@
+data_source,mode,period,phone,walks,drops,recoveries,recovery_median_ms,recovery_mean_ms,recovery_max_ms,drops_per_walk
+SIMULATED,cellular,offpeak,A15,3,2,2,11414.0,11414.0,12716.0,0.7
+SIMULATED,cellular,offpeak,A36,3,0,0,,,,0.0
+SIMULATED,cellular,offpeak,S25U,3,0,0,,,,0.0
+SIMULATED,cellular,peak,A15,3,2,2,8491.5,8491.5,11954.0,0.7
+SIMULATED,cellular,peak,A36,3,0,0,,,,0.0
+SIMULATED,cellular,peak,S25U,3,0,0,,,,0.0
+SIMULATED,wifi,offpeak,A15,3,2,1,46949.0,46949.0,46949.0,0.7
+SIMULATED,wifi,offpeak,A36,3,2,1,55071.0,55071.0,55071.0,0.7
+SIMULATED,wifi,offpeak,S25U,3,1,0,,,,0.3
+SIMULATED,wifi,peak,A15,3,5,2,15918.5,15918.5,18240.0,1.7
+SIMULATED,wifi,peak,A36,3,1,0,,,,0.3
+SIMULATED,wifi,peak,S25U,3,2,2,8884.0,8884.0,10806.0,0.7

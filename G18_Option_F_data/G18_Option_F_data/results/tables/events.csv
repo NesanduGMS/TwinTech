@@ -1,0 +1,71 @@
+data_source,timestamp,phone,mode,period,repetition,point_id,checkpoint,event,event_detail,recovery_ms,network_type,signal_dbm,lat,lon,source_file
+SIMULATED,2026-11-23T10:54:30.721+05:30,A15,cellular,offpeak,1,6,Common room,default_lost,CELLULAR,,NONE,,6.7956382,79.9007564,SIM_A15_cellular_offpeak_r1_20261123_104759.csv
+SIMULATED,2026-11-23T10:54:30.727+05:30,A15,cellular,offpeak,1,6,Common room,target_lost,cellular,,NONE,,6.7956382,79.9007564,SIM_A15_cellular_offpeak_r1_20261123_104759.csv
+SIMULATED,2026-11-23T10:54:42.851+05:30,A15,cellular,offpeak,1,6,Common room,target_up,cellular,,CELLULAR,-109.0,6.7956289,79.9008294,SIM_A15_cellular_offpeak_r1_20261123_104759.csv
+SIMULATED,2026-11-23T10:54:42.893+05:30,A15,cellular,offpeak,1,6,Common room,default_up,CELLULAR,,CELLULAR,-109.0,6.7956289,79.9008294,SIM_A15_cellular_offpeak_r1_20261123_104759.csv
+SIMULATED,2026-11-23T10:54:43.437+05:30,A15,cellular,offpeak,1,6,Common room,recovered,default_lost CELLULAR,12716.0,CELLULAR,-109.0,6.7956289,79.9008294,SIM_A15_cellular_offpeak_r1_20261123_104759.csv
+SIMULATED,2026-11-24T10:34:09.638+05:30,A15,cellular,offpeak,2,5,Room other floor,default_lost,CELLULAR,,NONE,,6.795808,79.9009365,SIM_A15_cellular_offpeak_r2_20261124_102740.csv
+SIMULATED,2026-11-24T10:34:09.684+05:30,A15,cellular,offpeak,2,5,Room other floor,target_lost,cellular,,NONE,,6.7958081,79.9009365,SIM_A15_cellular_offpeak_r2_20261124_102740.csv
+SIMULATED,2026-11-24T10:34:18.893+05:30,A15,cellular,offpeak,2,5,Room other floor,target_up,cellular,,CELLULAR,-115.0,6.7957726,79.9008425,SIM_A15_cellular_offpeak_r2_20261124_102740.csv
+SIMULATED,2026-11-24T10:34:18.907+05:30,A15,cellular,offpeak,2,5,Room other floor,default_up,CELLULAR,,CELLULAR,-115.0,6.7957726,79.9008425,SIM_A15_cellular_offpeak_r2_20261124_102740.csv
+SIMULATED,2026-11-24T10:34:19.750+05:30,A15,cellular,offpeak,2,6,Common room,recovered,default_lost CELLULAR,10112.0,CELLULAR,-115.0,6.7957726,79.9008425,SIM_A15_cellular_offpeak_r2_20261124_102740.csv
+SIMULATED,2026-11-23T20:28:30.994+05:30,A15,cellular,peak,1,5,Room other floor,default_lost,CELLULAR,,NONE,,6.7956937,79.9009923,SIM_A15_cellular_peak_r1_20261123_202227.csv
+SIMULATED,2026-11-23T20:28:31.018+05:30,A15,cellular,peak,1,5,Room other floor,target_lost,cellular,,NONE,,6.7956938,79.9009922,SIM_A15_cellular_peak_r1_20261123_202227.csv
+SIMULATED,2026-11-23T20:28:34.658+05:30,A15,cellular,peak,1,5,Room other floor,target_up,cellular,,CELLULAR,-113.0,6.795712,79.9009555,SIM_A15_cellular_peak_r1_20261123_202227.csv
+SIMULATED,2026-11-23T20:28:34.684+05:30,A15,cellular,peak,1,5,Room other floor,default_up,CELLULAR,,CELLULAR,-113.0,6.7957121,79.9009554,SIM_A15_cellular_peak_r1_20261123_202227.csv
+SIMULATED,2026-11-23T20:28:36.023+05:30,A15,cellular,peak,1,5,Room other floor,recovered,default_lost CELLULAR,5029.0,CELLULAR,-115.0,6.7956655,79.9009513,SIM_A15_cellular_peak_r1_20261123_202227.csv
+SIMULATED,2026-11-25T20:40:21.617+05:30,A15,cellular,peak,3,6,Common room,default_lost,CELLULAR,,NONE,,6.7956161,79.9009564,SIM_A15_cellular_peak_r3_20261125_203344.csv
+SIMULATED,2026-11-25T20:40:21.663+05:30,A15,cellular,peak,3,6,Common room,target_lost,cellular,,NONE,,6.7956161,79.9009564,SIM_A15_cellular_peak_r3_20261125_203344.csv
+SIMULATED,2026-11-25T20:40:32.220+05:30,A15,cellular,peak,3,6,Common room,target_up,cellular,,CELLULAR,-109.0,6.795736,79.9008588,SIM_A15_cellular_peak_r3_20261125_203344.csv
+SIMULATED,2026-11-25T20:40:32.233+05:30,A15,cellular,peak,3,6,Common room,default_up,CELLULAR,,CELLULAR,-109.0,6.795736,79.9008588,SIM_A15_cellular_peak_r3_20261125_203344.csv
+SIMULATED,2026-11-25T20:40:33.571+05:30,A15,cellular,peak,3,6,Common room,recovered,default_lost CELLULAR,11954.0,CELLULAR,-109.0,6.7957307,79.9008492,SIM_A15_cellular_peak_r3_20261125_203344.csv
+SIMULATED,2026-11-23T10:30:01.223+05:30,A15,wifi,offpeak,1,7,Hostel entrance,default_lost,WIFI,,NONE,,6.795995,79.9007973,SIM_A15_wifi_offpeak_r1_20261123_102102.csv
+SIMULATED,2026-11-23T10:30:01.232+05:30,A15,wifi,offpeak,1,7,Hostel entrance,target_lost,wifi,,NONE,,6.795995,79.9007973,SIM_A15_wifi_offpeak_r1_20261123_102102.csv
+SIMULATED,2026-11-23T10:30:47.391+05:30,A15,wifi,offpeak,1,8,Outside ~30 m,target_up,wifi,,WIFI,-83.0,6.7960606,79.9007291,SIM_A15_wifi_offpeak_r1_20261123_102102.csv
+SIMULATED,2026-11-23T10:30:47.436+05:30,A15,wifi,offpeak,1,8,Outside ~30 m,default_up,WIFI,,WIFI,-83.0,6.7960606,79.9007291,SIM_A15_wifi_offpeak_r1_20261123_102102.csv
+SIMULATED,2026-11-23T10:30:48.173+05:30,A15,wifi,offpeak,1,8,Outside ~30 m,recovered,default_lost WIFI,46949.0,WIFI,-79.0,6.7960643,79.9007335,SIM_A15_wifi_offpeak_r1_20261123_102102.csv
+SIMULATED,2026-11-24T10:57:29.249+05:30,A15,wifi,offpeak,2,8,Outside ~30 m,default_lost,WIFI,,NONE,,6.7960682,79.9007978,SIM_A15_wifi_offpeak_r2_20261124_104803.csv
+SIMULATED,2026-11-24T10:57:29.256+05:30,A15,wifi,offpeak,2,8,Outside ~30 m,target_lost,wifi,,NONE,,6.7960682,79.9007978,SIM_A15_wifi_offpeak_r2_20261124_104803.csv
+SIMULATED,2026-11-23T20:54:59.120+05:30,A15,wifi,peak,1,7,Hostel entrance,default_lost,WIFI,,NONE,,6.7960163,79.9008155,SIM_A15_wifi_peak_r1_20261123_204559.csv
+SIMULATED,2026-11-23T20:54:59.165+05:30,A15,wifi,peak,1,7,Hostel entrance,target_lost,wifi,,NONE,,6.7960167,79.9008155,SIM_A15_wifi_peak_r1_20261123_204559.csv
+SIMULATED,2026-11-24T20:17:31.342+05:30,A15,wifi,peak,2,8,Outside ~30 m,default_lost,WIFI,,NONE,,6.796036,79.9008192,SIM_A15_wifi_peak_r2_20261124_200826.csv
+SIMULATED,2026-11-24T20:17:31.370+05:30,A15,wifi,peak,2,8,Outside ~30 m,target_lost,wifi,,NONE,,6.796036,79.9008192,SIM_A15_wifi_peak_r2_20261124_200826.csv
+SIMULATED,2026-11-24T20:17:47.490+05:30,A15,wifi,peak,2,8,Outside ~30 m,target_up,wifi,,WIFI,-82.0,6.7960405,79.9008066,SIM_A15_wifi_peak_r2_20261124_200826.csv
+SIMULATED,2026-11-24T20:17:47.511+05:30,A15,wifi,peak,2,8,Outside ~30 m,default_up,WIFI,,WIFI,-82.0,6.7960405,79.9008066,SIM_A15_wifi_peak_r2_20261124_200826.csv
+SIMULATED,2026-11-24T20:17:49.583+05:30,A15,wifi,peak,2,8,Outside ~30 m,recovered,default_lost WIFI,18240.0,WIFI,-80.0,6.796038,79.900812,SIM_A15_wifi_peak_r2_20261124_200826.csv
+SIMULATED,2026-11-24T20:18:10.695+05:30,A15,wifi,peak,2,8,Outside ~30 m,default_lost,WIFI,,NONE,,6.7960173,79.9008179,SIM_A15_wifi_peak_r2_20261124_200826.csv
+SIMULATED,2026-11-24T20:18:10.722+05:30,A15,wifi,peak,2,8,Outside ~30 m,target_lost,wifi,,NONE,,6.7960173,79.9008179,SIM_A15_wifi_peak_r2_20261124_200826.csv
+SIMULATED,2026-11-25T21:00:42.507+05:30,A15,wifi,peak,3,4,Stairwell,default_lost,WIFI,,NONE,,6.7955525,79.9010294,SIM_A15_wifi_peak_r3_20261125_205654.csv
+SIMULATED,2026-11-25T21:00:42.543+05:30,A15,wifi,peak,3,4,Stairwell,target_lost,wifi,,NONE,,6.7955525,79.9010294,SIM_A15_wifi_peak_r3_20261125_205654.csv
+SIMULATED,2026-11-25T21:00:53.900+05:30,A15,wifi,peak,3,4,Stairwell,target_up,wifi,,WIFI,-82.0,6.7956402,79.9010397,SIM_A15_wifi_peak_r3_20261125_205654.csv
+SIMULATED,2026-11-25T21:00:53.937+05:30,A15,wifi,peak,3,4,Stairwell,default_up,WIFI,,WIFI,-82.0,6.7956402,79.9010397,SIM_A15_wifi_peak_r3_20261125_205654.csv
+SIMULATED,2026-11-25T21:00:56.105+05:30,A15,wifi,peak,3,4,Stairwell,recovered,default_lost WIFI,13597.0,WIFI,-82.0,6.7956197,79.901042,SIM_A15_wifi_peak_r3_20261125_205654.csv
+SIMULATED,2026-11-25T21:05:51.464+05:30,A15,wifi,peak,3,7,Hostel entrance,default_lost,WIFI,,NONE,,6.796027,79.9007618,SIM_A15_wifi_peak_r3_20261125_205654.csv
+SIMULATED,2026-11-25T21:05:51.489+05:30,A15,wifi,peak,3,7,Hostel entrance,target_lost,wifi,,NONE,,6.7960271,79.9007618,SIM_A15_wifi_peak_r3_20261125_205654.csv
+SIMULATED,2026-11-23T10:29:51.836+05:30,A36,wifi,offpeak,1,7,Hostel entrance,default_lost,WIFI,,NONE,,6.7959981,79.9008518,SIM_A36_wifi_offpeak_r1_20261123_102103.csv
+SIMULATED,2026-11-23T10:29:51.875+05:30,A36,wifi,offpeak,1,7,Hostel entrance,target_lost,wifi,,NONE,,6.7959984,79.9008518,SIM_A36_wifi_offpeak_r1_20261123_102103.csv
+SIMULATED,2026-11-23T10:30:45.365+05:30,A36,wifi,offpeak,1,8,Outside ~30 m,target_up,wifi,,WIFI,-84.0,6.7960655,79.9008063,SIM_A36_wifi_offpeak_r1_20261123_102103.csv
+SIMULATED,2026-11-23T10:30:45.386+05:30,A36,wifi,offpeak,1,8,Outside ~30 m,default_up,WIFI,,WIFI,-84.0,6.7960655,79.9008063,SIM_A36_wifi_offpeak_r1_20261123_102103.csv
+SIMULATED,2026-11-23T10:30:46.908+05:30,A36,wifi,offpeak,1,8,Outside ~30 m,recovered,default_lost WIFI,55071.0,WIFI,-82.0,6.7960817,79.9008119,SIM_A36_wifi_offpeak_r1_20261123_102103.csv
+SIMULATED,2026-11-24T10:57:28.321+05:30,A36,wifi,offpeak,2,8,Outside ~30 m,default_lost,WIFI,,NONE,,6.7961117,79.9007785,SIM_A36_wifi_offpeak_r2_20261124_104758.csv
+SIMULATED,2026-11-24T10:57:28.332+05:30,A36,wifi,offpeak,2,8,Outside ~30 m,target_lost,wifi,,NONE,,6.7961117,79.9007785,SIM_A36_wifi_offpeak_r2_20261124_104758.csv
+SIMULATED,2026-11-24T20:18:10.236+05:30,A36,wifi,peak,2,8,Outside ~30 m,default_lost,WIFI,,NONE,,6.7960746,79.9007948,SIM_A36_wifi_peak_r2_20261124_200821.csv
+SIMULATED,2026-11-24T20:18:10.281+05:30,A36,wifi,peak,2,8,Outside ~30 m,target_lost,wifi,,NONE,,6.7960746,79.9007948,SIM_A36_wifi_peak_r2_20261124_200821.csv
+SIMULATED,2026-11-23T20:28:50.540+05:30,S25U,cellular,peak,1,6,Common room,manual_mark,crowd in common room,,CELLULAR,-107.0,6.795783,79.9009461,SIM_S25U_cellular_peak_r1_20261123_202222.csv
+SIMULATED,2026-11-24T20:42:57.678+05:30,S25U,cellular,peak,2,6,Common room,manual_mark,crowd in common room,,CELLULAR,-106.0,6.7957906,79.9008891,SIM_S25U_cellular_peak_r2_20261124_203623.csv
+SIMULATED,2026-11-25T20:40:25.949+05:30,S25U,cellular,peak,3,6,Common room,manual_mark,crowd in common room,,CELLULAR,-107.0,6.7957762,79.9007872,SIM_S25U_cellular_peak_r3_20261125_203354.csv
+SIMULATED,2026-11-24T10:51:57.151+05:30,S25U,wifi,offpeak,2,4,Stairwell,manual_mark,stairwell door closed,,WIFI,-75.0,6.7957833,79.9010058,SIM_S25U_wifi_offpeak_r2_20261124_104803.csv
+SIMULATED,2026-11-24T10:57:30.896+05:30,S25U,wifi,offpeak,2,8,Outside ~30 m,default_lost,WIFI,,NONE,,6.796044,79.9007882,SIM_S25U_wifi_offpeak_r2_20261124_104803.csv
+SIMULATED,2026-11-24T10:57:30.935+05:30,S25U,wifi,offpeak,2,8,Outside ~30 m,target_lost,wifi,,NONE,,6.796044,79.9007882,SIM_S25U_wifi_offpeak_r2_20261124_104803.csv
+SIMULATED,2026-11-23T20:53:08.755+05:30,S25U,wifi,peak,1,6,Common room,manual_mark,crowd in common room,,WIFI,-49.0,6.7956546,79.9007627,SIM_S25U_wifi_peak_r1_20261123_204605.csv
+SIMULATED,2026-11-23T20:55:38.731+05:30,S25U,wifi,peak,1,8,Outside ~30 m,default_lost,WIFI,,NONE,,6.7960645,79.9007986,SIM_S25U_wifi_peak_r1_20261123_204605.csv
+SIMULATED,2026-11-23T20:55:38.768+05:30,S25U,wifi,peak,1,8,Outside ~30 m,target_lost,wifi,,NONE,,6.7960645,79.9007986,SIM_S25U_wifi_peak_r1_20261123_204605.csv
+SIMULATED,2026-11-23T20:55:48.320+05:30,S25U,wifi,peak,1,8,Outside ~30 m,target_up,wifi,,WIFI,-82.0,6.7960802,79.9008116,SIM_S25U_wifi_peak_r1_20261123_204605.csv
+SIMULATED,2026-11-23T20:55:48.340+05:30,S25U,wifi,peak,1,8,Outside ~30 m,default_up,WIFI,,WIFI,-82.0,6.7960802,79.9008116,SIM_S25U_wifi_peak_r1_20261123_204605.csv
+SIMULATED,2026-11-23T20:55:49.537+05:30,S25U,wifi,peak,1,8,Outside ~30 m,recovered,default_lost WIFI,10806.0,WIFI,-86.0,6.7960814,79.9008047,SIM_S25U_wifi_peak_r1_20261123_204605.csv
+SIMULATED,2026-11-24T20:15:21.676+05:30,S25U,wifi,peak,2,6,Common room,manual_mark,crowd in common room,,WIFI,-51.0,6.7958409,79.9008594,SIM_S25U_wifi_peak_r2_20261124_200827.csv
+SIMULATED,2026-11-24T20:17:20.222+05:30,S25U,wifi,peak,2,7,Hostel entrance,default_lost,WIFI,,NONE,,6.796024,79.9007697,SIM_S25U_wifi_peak_r2_20261124_200827.csv
+SIMULATED,2026-11-24T20:17:20.261+05:30,S25U,wifi,peak,2,7,Hostel entrance,target_lost,wifi,,NONE,,6.7960243,79.9007697,SIM_S25U_wifi_peak_r2_20261124_200827.csv
+SIMULATED,2026-11-24T20:17:26.440+05:30,S25U,wifi,peak,2,8,Outside ~30 m,target_up,wifi,,WIFI,-83.0,6.7960939,79.9007616,SIM_S25U_wifi_peak_r2_20261124_200827.csv
+SIMULATED,2026-11-24T20:17:26.469+05:30,S25U,wifi,peak,2,8,Outside ~30 m,default_up,WIFI,,WIFI,-83.0,6.7960939,79.9007616,SIM_S25U_wifi_peak_r2_20261124_200827.csv
+SIMULATED,2026-11-24T20:17:27.184+05:30,S25U,wifi,peak,2,8,Outside ~30 m,recovered,default_lost WIFI,6962.0,WIFI,-83.0,6.7960927,79.9007616,SIM_S25U_wifi_peak_r2_20261124_200827.csv
