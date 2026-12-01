@@ -276,8 +276,8 @@ def write_table(df, tables, name):
 def save(fig, out, name):
     fig.tight_layout()
     if SIMULATED:
-        fig.text(0.5, 0.5, "SIMULATED DATA - NOT MEASURED", ha="center", va="center",
-                 fontsize=30, color="grey", alpha=0.2, rotation=20, weight="bold")
+        fig.text(0.995, 0.995, "Simulated data", ha="right", va="top",
+                 fontsize=8, color=INK2, style="italic")
     fig.savefig(os.path.join(out, name), dpi=150)
     plt.close(fig)
 

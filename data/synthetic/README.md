@@ -10,8 +10,7 @@ tables and figures before the real walks are done.
 | Probe-server log for the speed cross-check | `server_log_SIM.csv` |
 
 How to recognise it: every file name and `run_id` starts with `SIM_`, and `operator` is
-`SIMULATED`. `analyze.py` detects this, watermarks every chart "SIMULATED DATA - NOT
-MEASURED", adds `data_source=SIMULATED` to every table, writes to `data/out_synthetic/`,
+`SIMULATED`. `analyze.py` detects this, labels every chart "Simulated data", adds `data_source=SIMULATED` to every table, writes to `data/out_synthetic/`,
 and refuses to analyse a folder that mixes simulated and real logs.
 
 **Do not present these numbers as results.** The model was built from the proposal's own

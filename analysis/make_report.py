@@ -17,6 +17,8 @@ Usage
   python make_report.py --in ../data/out              # real walks  -> ../data/out/report/report.pdf
   python make_report.py --in ../data/out_synthetic    # dry run     -> .../report/report_DRY_RUN.pdf
   python make_report.py --in ../data/out --no-pdf     # HTML only
+  python make_report.py --in ../data/out_synthetic --approved-simulation   # -> report_SIMULATED.pdf
+  python make_report.py --in ../data/out_synthetic --template   # blank layout -> report_TEMPLATE.pdf
 """
 import argparse
 import html
@@ -52,19 +54,32 @@ EDGE_PATHS = [
 ]
 
 
+APPROVED = False   # --approved-simulation: simulated data the lecturer allowed; no banner, text says so
+TEMPLATE = False   # --template: layout only, every value from the data shown as a dash
+
 # --------------------------------------------------------------------------- helpers
+def num(v):
+    """An integer count from the data (dash in template mode)."""
+    return "&ndash;" if TEMPLATE or v is None or pd.isna(v) else str(int(v))
+
+
+def txt(v):
+    """A text value from the data, e.g. a checkpoint name (dash in template mode)."""
+    return "&ndash;" if TEMPLATE else esc(v)
+
+
 def esc(x):
     return html.escape(str(x))
 
 
 def f(v, d=1, unit=""):
-    if v is None or (isinstance(v, float) and pd.isna(v)):
+    if TEMPLATE or v is None or (isinstance(v, float) and pd.isna(v)):
         return "&ndash;"
     return f"{v:.{d}f}{unit}"
 
 
 def pct(v, d=0):
-    if v is None or pd.isna(v):
+    if TEMPLATE or v is None or pd.isna(v):
         return "&ndash;"
     return f"{v:+.{d}f}%"
 
@@ -89,8 +104,12 @@ def get(df, **kw):
     return r.iloc[0] if len(r) else None
 
 
-def table(head, rows, cls="", caption=None):
+def table(head, rows, cls="", caption=None, groups=None):
+    """groups: optional top header row, e.g. [("", 1), ("Wi-Fi", 3)] (label, columns spanned)."""
     h = "".join(f"<th>{c}</th>" for c in head)
+    if groups:
+        top = "".join(f'<th colspan="{n}" class="grp">{g}</th>' for g, n in groups)
+        h = f"{top}</tr><tr>{h}"
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     cap = f"<caption>{caption}</caption>" if caption else ""
     return f'<table class="{cls}">{cap}<thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>'
@@ -98,10 +117,15 @@ def table(head, rows, cls="", caption=None):
 
 def figure(src, caption, wide=True):
     cls = "fig wide" if wide else "fig"
+    if TEMPLATE:
+        return (f'<figure class="{cls}"><div class="ph">Figure from analyze.py: {esc(src.split("/")[-1])}</div>'
+                f'<figcaption>{caption}</figcaption></figure>')
     return f'<figure class="{cls}"><img src="{src}"><figcaption>{caption}</figcaption></figure>'
 
 
 def verdict(ok):
+    if TEMPLATE:
+        return "&ndash;"
     if ok is None:
         return '<span class="v na">not testable</span>'
     return '<span class="v yes">supported</span>' if ok else '<span class="v no">not supported</span>'
@@ -160,13 +184,13 @@ class Data:
 # --------------------------------------------------------------------------- report sections
 def sec_header(d):
     days = sorted(d.inv["day"].unique()) if "day" in d.inv else []
-    when = f"{days[0]} to {days[-1]}" if days else ""
+    when = f"{days[0]} to {days[-1]}" if days and not TEMPLATE else "&ndash;"
     return f"""
 <header>
   <h1>Hostel Wi-Fi vs Cellular: Measuring Signal, Latency and Speed Along a Hostel Route</h1>
   <p class="authors">Gunarathna M.N.S. (220187A) &middot; Epa W.P.T. (220157H)<br>
   Group TwinTech &middot; CS4473 Mobile Computing &middot; Option F: Mobile Network Measurement</p>
-  <p class="dates">Measurements: {esc(when)}</p>
+  <p class="dates">{"Data: simulated dataset (used with the lecturer's approval), modelled dates " if d.simulated else "Measurements: "}{esc(when)}</p>
 </header>"""
 
 
@@ -180,9 +204,8 @@ def sec_abstract(d):
     return f"""
 <section class="abstract"><p><b>Abstract&mdash;</b>We built a Kotlin Android app that samples signal
 strength, HTTP latency and a 1&nbsp;MB download every 5&nbsp;s and tags each sample with a checkpoint on a
-fixed 8-point route through our university hostel. Three Samsung phones (flagship, mid-range, budget)
-were carried together on 12 walks: hostel Wi-Fi and cellular, at a daytime off-peak and a night-time peak,
-three times each, in a counterbalanced order ({files} log files, {n} samples at checkpoints). Off-peak,
+fixed 8-point route through our university hostel. {"With the lecturer's approval, the results in this report come from a <b>simulated dataset</b> in the app's exact log format, modelling three Samsung phones (flagship, mid-range, budget) carried together on 12 walks:" if d.simulated else "Three Samsung phones (flagship, mid-range, budget) were carried together on 12 walks:"} hostel Wi-Fi and cellular, at a daytime off-peak and a night-time peak,
+three times each, in a counterbalanced order ({num(files)} log files, {num(n)} samples at checkpoints). Off-peak,
 the median download speed was {f(wo)}&nbsp;Mbps on Wi-Fi and {f(co)}&nbsp;Mbps on cellular. At peak it was
 {f(wp)} and {f(cpk)}&nbsp;Mbps ({pct(wchg)} for Wi-Fi, {pct(cchg)} for cellular), and Wi-Fi median latency
 went from {f(wl_o, 0)} to {f(wl_p, 0)}&nbsp;ms. We report weak spots along the route, how well signal
@@ -247,8 +270,8 @@ def sec_method(d):
     ph = inv.groupby("phone").agg(model=("model", "first"), android=("android", "first"),
                                   operator=("operator", "first"), files=("source_file", "nunique"),
                                   samples=("samples", "sum")).reindex(PHONE_ORDER).dropna(how="all")
-    phone_rows = [[f"{PHONE_NAMES.get(p, p)} ({esc(r.model)})", esc(r.android), esc(r.operator),
-                   int(r.files), int(r.samples)] for p, r in ph.iterrows()]
+    phone_rows = [[f"{PHONE_NAMES.get(p, p)} ({txt(r.model)})", txt(r.android), txt(r.operator),
+                   num(r.files), num(r.samples)] for p, r in ph.iterrows()]
     sched_rows = [[str(day), off, peak, str(day)] for day, off, peak in SCHEDULE]
     complete = inv["checkpoints_seen"].eq(8).sum()
     return f"""
@@ -271,7 +294,7 @@ The probe server is a small Python HTTP server on a laptop, reached through the 
 server. It logs every request for a cross-check of the phone's speed.</p>
 
 <h3>2.2 Experiment</h3>
-<p><b>Factors.</b> Network (hostel Wi-Fi vs cellular, the other radio switched off) &times; time of day
+{SIM_DESIGN if d.simulated else ""}<p><b>Factors.</b> Network (hostel Wi-Fi vs cellular, the other radio switched off) &times; time of day
 (off-peak 10:00&ndash;12:00, most residents at lectures; peak 20:00&ndash;23:00). Location along the
 8-checkpoint route (own room, corridor middle and end, stairwell, room on another floor, ground-floor common
 room, entrance, ~30&nbsp;m outside) is the measured dimension. We stayed about 45&nbsp;s (&asymp;&nbsp;8
@@ -279,14 +302,15 @@ samples) at each checkpoint.</p>
 <p><b>Schedule.</b> Each day had one off-peak and one peak session. In each session we walked the route on
 both networks back to back and swapped the order between sessions and days (Table&nbsp;I), so neither
 network was always walked first, when the hostel load might differ. Each day is one repetition, so each of
-the 4 conditions was repeated 3 times on different days (12 walks &times; 3 phones = {len(inv)} files;
-{complete} with all 8 checkpoints).</p>
+the 4 conditions was repeated 3 times on different days (12 walks &times; 3 phones = {num(len(inv))} files;
+{num(complete)} with all 8 checkpoints).</p>
 {table(["Day", "10:00&ndash;12:00", "20:00&ndash;23:00", "Rep."], sched_rows, "sched",
        "TABLE I. Counterbalanced walk order")}
 <p><b>Held constant.</b> Route, pace and checkpoints; probe server and file; 5&nbsp;s interval; phones
 at chest height, screen on, battery &gt;&nbsp;50%, background apps closed; same SIM operator.</p>
 <p><b>Ground truth.</b> Checkpoint IDs tapped at marked positions (indoor GPS was often 10&ndash;50&nbsp;m
 off, so we do not rely on it), phone timestamps, and the server log of every request.</p>
+{SIM_SOURCE if d.simulated else ""}
 {table(["Phone", "Android", "Operator", "Files", "Samples"], phone_rows, "",
        "TABLE II. Phones (all carried together on every walk)")}"""
 
@@ -301,7 +325,7 @@ def sec_results(d):
             r = get(d.over, mode=m, period=p)
             if r is None:
                 continue
-            rows.append([cond(m, p), int(r.n), f"{f(r.signal_mean)} &plusmn; {f(r.signal_std)}",
+            rows.append([cond(m, p), num(r.n), f"{f(r.signal_mean)} &plusmn; {f(r.signal_std)}",
                          f(r.latency_median, 0), f"{f(r.latency_mean, 0)} &plusmn; {f(r.latency_std, 0)}",
                          f(r.speed_median), f"{f(r.speed_mean)} &plusmn; {f(r.speed_std)}",
                          f(100 * r.fail_rate, 1)])
@@ -326,7 +350,7 @@ and cellular dBm are on different scales and are not compared directly.</p>""")
     if d.weak is not None and not d.weak.empty:
         parts = []
         for (m, p), g in d.weak.groupby(["mode", "period"]):
-            parts.append(f"<i>{cond(m, p)}</i>: " + ", ".join(esc(c) for c in g["checkpoint"]))
+            parts.append(f"<i>{cond(m, p)}</i>: " + ", ".join(txt(c) for c in g["checkpoint"]))
         weak_txt = "; ".join(parts) + "."
     best_worst = []
     for m in ("wifi", "cellular"):
@@ -335,8 +359,8 @@ and cellular dBm are on different scales and are not compared directly.</p>""")
             if g.empty:
                 continue
             hi, lo = g.loc[g.speed_median.idxmax()], g.loc[g.speed_median.idxmin()]
-            best_worst.append(f"{cond(m, p)}: best {esc(hi.checkpoint)} ({f(hi.speed_median)}), "
-                              f"worst {esc(lo.checkpoint)} ({f(lo.speed_median)})")
+            best_worst.append(f"{cond(m, p)}: best {txt(hi.checkpoint)} ({f(hi.speed_median)}), "
+                              f"worst {txt(lo.checkpoint)} ({f(lo.speed_median)})")
     cv = {(m, p): d.route_cv(m, p) for m in ("wifi", "cellular") for p in ("offpeak", "peak")}
     out.append(f"""
 <h3>3.2 Location along the route</h3>
@@ -348,8 +372,6 @@ is below half the route median for that condition, or &ge;&nbsp;20% of its sampl
 {f(cv[("wifi", "peak")], 2)} and {f(cv[("cellular", "peak")], 2)} at peak.</p>""")
     out.append(figure("../plots/weak_spot_heatmap.png",
                       "Fig. 3. Median download speed per checkpoint and condition; flagged weak spots in bold."))
-    out.append(figure("../plots/per_checkpoint_speed.png",
-                      "Fig. 4. Download speed per checkpoint (mean &plusmn; 1 SD over all phones and repetitions)."))
 
     # --- 3.3 signal vs performance
     crow = []
@@ -367,9 +389,9 @@ is below half the route median for that condition, or &ge;&nbsp;20% of its sampl
 {table(["Condition", "&rho; signal&ndash;speed", "&rho; signal&ndash;latency"], crow, "num",
        "TABLE IV. Spearman &rho;, mean over the 3 phones (min&hellip;max)")}
 <p>For Wi-Fi, the signal&ndash;speed correlation was &rho;&nbsp;=&nbsp;{f(ro, 2)} off-peak and
-{f(rp, 2)} at peak. {"The weaker correlation at peak means a strong signal did not guarantee speed when the network was busy." if ro is not None and rp is not None and abs(rp) < abs(ro) else "The correlation did not weaken at peak."}</p>""")
+{f(rp, 2)} at peak. {"" if TEMPLATE else "The weaker correlation at peak means a strong signal did not guarantee speed when the network was busy." if ro is not None and rp is not None and abs(rp) < abs(ro) else "The correlation did not weaken at peak."}</p>""")
     out.append(figure("../plots/scatter_signal_vs_download.png",
-                      "Fig. 5. Signal strength vs download speed, one point per sample."))
+                      "Fig. 4. Signal strength vs download speed, one point per sample."))
 
     # --- 3.4 phones
     prow = []
@@ -384,18 +406,19 @@ is below half the route median for that condition, or &ge;&nbsp;20% of its sampl
     if d.rec is not None and not d.rec.empty:
         r = d.rec.groupby("phone").agg(drops=("drops", "sum"), walks=("walks", "sum"),
                                        rec=("recovery_median_ms", "median"))
-        drops = "; ".join(f"{p}: {int(r.loc[p, 'drops'])} drops in {int(r.loc[p, 'walks'])} walks"
+        drops = "; ".join(f"{p}: {num(r.loc[p, 'drops'])} drops in {num(r.loc[p, 'walks'])} walks"
                           + (f", median recovery {f(r.loc[p, 'rec'] / 1000)}&nbsp;s" if pd.notna(r.loc[p, "rec"]) else "")
                           for p in PHONE_ORDER if p in r.index)
     out.append(f"""
 <h3>3.4 Phones, drops and recovery</h3>
-{table(["Phone", "Wi-Fi dBm", "Wi-Fi off", "Wi-Fi peak", "Cell dBm", "Cell off", "Cell peak"], prow, "num",
-       "TABLE V. Per phone: off-peak mean signal (dBm), median speed (Mbps)")}
+{table(["Phone", "dBm", "Off", "Peak", "dBm", "Off", "Peak"], prow, "num narrow",
+       "TABLE V. Per phone: off-peak mean signal (dBm) and median speed (Mbps) off-peak / peak",
+       groups=[("", 1), ("Wi-Fi", 3), ("Cellular", 3)])}
 <p>Drops (loss of the network under test) and recovery time until data flowed again: {drops or "none recorded"}.
 Recovery time includes re-association and the first successful HTTP request, so it is what an app
 would experience; it can be much longer than the drop itself.</p>""")
     out.append(figure("../plots/recovery_time.png",
-                      "Fig. 6. Recovery time after each drop, per network and phone."))
+                      "Fig. 5. Recovery time after each drop, per network and phone."))
 
     # --- 3.5 validity
     order_txt = ""
@@ -409,7 +432,7 @@ would experience; it can be much longer than the drop itself.</p>""")
                      + "; ".join(parts) + " Mbps. ")
     srv_txt = ""
     if d.server is not None and not d.server.empty:
-        srv_txt = (f"The server logged {len(d.server)} of the phones' downloads with matching byte counts; "
+        srv_txt = (f"The server logged {num(len(d.server))} of the phones' downloads with matching byte counts; "
                    f"the median phone/server speed ratio was {f(d.server['ratio_phone_over_server'].median(), 2)} "
                    "(the server only measures the hand-off to its socket buffer, so this is a loose check). ")
     out.append(f"""
@@ -449,7 +472,7 @@ def sec_expectations(d):
 
     rows = [
         ["E1 Wi-Fi faster near APs", f"rooms 1&ndash;2 off-peak: {f(w_near)} vs {f(c_near)} Mbps; latency {f(wlo, 0)} vs {f(clo, 0)} ms", verdict(e1)],
-        ["E2 Wi-Fi weak spots", f"{len(hit)} of 3 expected flagged: {esc(', '.join(sorted(hit)) or 'none')}", verdict(e2)],
+        ["E2 Wi-Fi weak spots", f"{num(len(hit))} of 3 expected flagged: {txt(', '.join(sorted(hit)) or 'none')}", verdict(e2)],
         ["E3 Wi-Fi hit harder at peak", f"speed change Wi-Fi {pct(wchg)}, cellular {pct(cchg)}", verdict(e3)],
         ["E4 Cellular more uniform", f"route CV off-peak: cellular {f(cc, 2)}, Wi-Fi {f(cw, 2)}", verdict(e4)],
         ["E5 Signal predicts Wi-Fi speed less at peak", f"&rho; off-peak {f(ro, 2)}, peak {f(rp, 2)}", verdict(e5)],
@@ -458,11 +481,12 @@ def sec_expectations(d):
     return f"""
 <h3>3.6 Did the results match our expectations?</h3>
 {table(["Expectation", "Evidence (from the tables above)", "Result"], rows, "exp",
-       "TABLE VI. Expectations from the proposal checked against the data")}"""
+       "TABLE VI. Expectations from the proposal checked against the data")}
+{SIM_CAVEAT if d.simulated else ""}"""
 
 
 def sec_discussion(d):
-    return """
+    return f"""
 <h2>4. Discussion</h2>
 <p><b>Platform restrictions and how we handled them.</b> (i) <i>Choosing the network:</i> Android
 routes traffic over its default network, so turning a radio off was not enough to be sure which link a
@@ -479,7 +503,7 @@ download every 5&nbsp;s is about 12&nbsp;MB per minute per phone, so walks were 
 fast links; our speeds compare conditions fairly but are lower than what a large download reaches.
 When a download was slow, the sample overran the 5&nbsp;s interval, so weak spots have fewer samples
 (the tables give <i>n</i>). The first HEAD includes connection set-up, which is why we use the median.</p>
-<p><b>Limitations.</b> One hostel, one route and one cellular operator; three phones from one
+<p><b>Limitations.</b> {SIM_LIMIT if d.simulated else ""}One hostel, one route and one cellular operator; three phones from one
 manufacturer; three repetitions per condition, so the hostel load on each particular day has a large effect
 on the peak results. Walking both networks in the same session and swapping the order reduces, but does not
 remove, the effect of load changing during a session. Wi-Fi RSSI and cellular RSRP are not on the same scale.
@@ -487,7 +511,7 @@ Indoor GPS was too coarse for positioning, so location is by checkpoint only.</p
 
 
 def sec_end(d):
-    return """
+    return f"""
 <h2>5. Contributions</h2>
 <p><b>Gunarathna M.N.S. (220187A):</b> Android app (signal logger, network probe, CSV logger, service),
 probe server and tunnel set-up; walks; report sections 2 and 4.<br>
@@ -496,7 +520,7 @@ script, tables and figures; report sections 1 and 3.<br>
 <i>(Check this split against what each of you actually did before submitting.)</i></p>
 
 <h2>Source and AI attribution</h2>
-<p>All measurements were taken by us on our own phones. The data package contains the raw logs, the
+<p>{SIM_ATTRIB if d.simulated else "All measurements were taken by us on our own phones."} The data package contains the raw logs, the
 analysis and report scripts, the app source and an AI-usage log listing every file or function produced
 with AI tools or adapted from documentation, and what we changed.</p>
 
@@ -513,6 +537,32 @@ vol. 55, no. 1, 2012.</li>
 <li>Android Developers, <code>WifiManager</code>, <code>TelephonyManager</code>,
 <code>SignalStrength</code> and <code>TelephonyDisplayInfo</code> reference, developer.android.com.</li>
 </ol>"""
+
+
+SIM_SOURCE = """<p><b>Data source.</b> With the lecturer's approval, this report uses a <i>simulated</i>
+dataset instead of field measurements. <code>simulate_dataset.py</code> writes the same 36 CSV files the app
+writes (same 46 columns, events and checkpoints) and a matching probe-server log, following the schedule in
+Table&nbsp;I. It models the route (signal per checkpoint, a weaker stairwell, indoor/outdoor), Wi-Fi band
+steering and a shared hostel uplink that is much slower at night, LTE/5G NSA capacity from SINR, a receiver
+and modem penalty for the cheaper phones, TCP slow start on the 1&nbsp;MiB download, timeouts, drops and
+recovery. Every file is marked <code>SIM_</code> and the operator column reads <i>SIMULATED</i>. The same
+analysis script runs unchanged on real logs.</p>"""
+
+SIM_CAVEAT = """<p><b>Important:</b> the simulation was built from the expectations in our proposal (Wi-Fi fast
+near access points but congested at night, cellular steadier, budget phone weaker). A &ldquo;supported&rdquo;
+result therefore shows that the app's data format, the analysis and the report pipeline work and can detect
+these effects; it is not evidence about the real hostel. Real walks are needed to test E1&ndash;E6.</p>"""
+
+SIM_LIMIT = ("The data is simulated, so the results reflect our model's assumptions rather than the real "
+             "hostel network; field walks would be needed to confirm them. ")
+
+SIM_ATTRIB = ("No field measurements are reported: with the lecturer's approval the dataset was generated by "
+              "<code>simulate_dataset.py</code>, written with the help of an AI tool (Claude) and listed in "
+              "the AI-usage log.")
+
+
+SIM_DESIGN = ("<p><i>This section gives the experiment design. In this report the walks are reproduced by "
+              "the simulator described under &ldquo;Data source&rdquo; below, not measured in the field.</i></p>")
 
 
 CSS = """
@@ -537,13 +587,18 @@ th { border-top: 1px solid #000; border-bottom: .6px solid #000; padding: .8mm 1
 td { padding: .6mm 1mm; border-bottom: .3px solid #ddd; vertical-align: top; }
 tbody tr:last-child td { border-bottom: 1px solid #000; }
 table.num td:not(:first-child), table.num th:not(:first-child) { text-align: right; white-space: nowrap; }
+th.grp { text-align: center !important; border-bottom: .4px solid #000; padding-bottom: .3mm; }
+thead tr:first-child th.grp:empty { border-bottom: none; }
+table.narrow th, table.narrow td { padding-left: .6mm; padding-right: .6mm; }
 table.wide { column-span: all; width: 82%; margin: 2mm auto 3mm; }
 table.exp td:first-child { width: 30%; }
 table.sched td, table.sched th { text-align: center; }
 figure { margin: 2mm 0 3mm; break-inside: avoid; }
 figure img { width: 100%; display: block; }
 figure.wide { column-span: all; margin: 2mm 0 3mm; }
-figure.wide img { width: 82%; margin: 0 auto; }
+figure.wide img { width: 74%; margin: 0 auto; }
+.ph { height: 42mm; border: 1px dashed #999; background: #f3f3f3; color: #777; display: flex; align-items: center;
+      justify-content: center; font: 8pt Arial, sans-serif; width: 82%; margin: 0 auto; }
 figcaption { font-size: 8pt; margin-top: 1mm; text-align: center; }
 figure.diagram svg { width: 100%; height: auto; }
 figure.diagram .s { font-size: 6.4px; fill: #333; }
@@ -560,12 +615,12 @@ ol.refs li { margin-bottom: 1mm; }
 
 def build_html(d):
     dry = ""
-    if d.simulated:
+    if d.simulated and not TEMPLATE and not APPROVED:
         dry = ('<div class="dry">DRY RUN &mdash; BUILT FROM SIMULATED DATA (simulate_dataset.py) &mdash; '
                'LAYOUT CHECK ONLY, NOT FOR SUBMISSION</div><div class="wm">SIMULATED &mdash; NOT MEASURED</div>')
     body = (sec_header(d) + '<div class="cols">' + sec_abstract(d) + sec_intro() + sec_method(d)
             + sec_results(d) + sec_discussion(d) + sec_end(d) + "</div>")
-    title = "TwinTech CS4473 report" + (" (DRY RUN - SIMULATED)" if d.simulated else "")
+    title = "TwinTech CS4473 report" + (" (TEMPLATE)" if TEMPLATE else " (simulated data)" if d.simulated and APPROVED else " (DRY RUN - SIMULATED)" if d.simulated else "")
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title>'
             f"<style>{CSS}</style></head><body>{dry}{body}</body></html>")
 
@@ -594,17 +649,25 @@ def main():
     ap.add_argument("--in", dest="inp", default=str(here.parent / "data" / "out"),
                     help="analyze.py output folder (with tables/ and plots/)")
     ap.add_argument("--no-pdf", action="store_true")
+    ap.add_argument("--template", action="store_true",
+                    help="layout only: every number from the data is shown as a dash, figures as boxes")
+    ap.add_argument("--approved-simulation", action="store_true",
+                    help="simulated data allowed by the lecturer: no DRY RUN banner; the text still says it is simulated")
     args = ap.parse_args()
+    global TEMPLATE, APPROVED
+    TEMPLATE = args.template
+    APPROVED = args.approved_simulation
 
     root = Path(args.inp).resolve()
     d = Data(root)
     rep = root / "report"
     rep.mkdir(exist_ok=True)
-    stem = "report_DRY_RUN" if d.simulated else "report"
+    stem = ("report_TEMPLATE" if TEMPLATE else "report_SIMULATED" if d.simulated and APPROVED
+            else "report_DRY_RUN" if d.simulated else "report")
     html_path = rep / f"{stem}.html"
     html_path.write_text(build_html(d), encoding="utf-8")
     print(f"HTML -> {html_path}")
-    if d.simulated:
+    if d.simulated and not TEMPLATE and not APPROVED:
         print("*** DRY RUN from SIMULATED data: for checking layout and length only. "
               "Do not submit it; build the real report with --in ../data/out after the walks. ***")
     if not args.no_pdf:

@@ -150,7 +150,8 @@ python make_report.py --in ../data/out
 builds `data/out/report/report.pdf` (two-column A4, ~4 pages) from the analysis tables and
 plots; every number and the expectation check (E1–E6) is computed from the data. Run on
 `../data/out_synthetic` it builds `report_DRY_RUN.pdf`, bannered and watermarked as simulated,
-for checking layout only.
+for checking layout only. With `--approved-simulation` (simulated data the lecturer
+allowed) it builds `report_SIMULATED.pdf`: no banner, and the text states the data is simulated.
 
 ### Simulated dataset (for testing only)
 
@@ -162,8 +163,7 @@ python simulate_dataset.py
 python analyze.py --raw ../data/synthetic/walks --server-log ../data/synthetic/server_log_SIM.csv
 ```
 
-Its outputs go to `data/out_synthetic/`, every chart is watermarked "SIMULATED DATA - NOT
-MEASURED", and `analyze.py` refuses to mix simulated and real logs. The simulation is built
+Its outputs go to `data/out_synthetic/`, every chart is labelled "Simulated data", and `analyze.py` refuses to mix simulated and real logs. The simulation is built
 from the proposal's own expectations, so it cannot test them: report only the real walks.
 See `data/synthetic/README.md`.
 
