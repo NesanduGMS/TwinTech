@@ -86,7 +86,14 @@ class SampleRow(
     var sampleMs: Long? = null,
     var error: String? = null,
 ) {
-    val signalDbm: Int? get() = if (networkType == "WIFI") wifiRssi else cellDbm
+    /** Signal of the network the probe used; empty when there was none (so a Wi-Fi outage
+     *  never puts a cellular dBm into the Wi-Fi signal column). */
+    val signalDbm: Int?
+        get() = when (networkType) {
+            "WIFI" -> wifiRssi
+            "CELLULAR" -> cellDbm
+            else -> null
+        }
 
     fun toCsv(): String {
         val ts = OffsetDateTime.ofInstant(Instant.ofEpochMilli(epochMs), ZoneId.systemDefault())
