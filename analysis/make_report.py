@@ -412,7 +412,7 @@ is below half the route median for that condition, or &ge;&nbsp;20% of its sampl
     out.append(f"""
 <h3>3.4 Phones, drops and recovery</h3>
 {table(["Phone", "dBm", "Off", "Peak", "dBm", "Off", "Peak"], prow, "num narrow",
-       "TABLE V. Per phone: off-peak mean signal (dBm) and median speed (Mbps) off-peak / peak",
+       "TABLE V. Per phone: mean signal off-peak (dBm), median speed (Mbps)",
        groups=[("", 1), ("Wi-Fi", 3), ("Cellular", 3)])}
 <p>Drops (loss of the network under test) and recovery time until data flowed again: {drops or "none recorded"}.
 Recovery time includes re-association and the first successful HTTP request, so it is what an app
