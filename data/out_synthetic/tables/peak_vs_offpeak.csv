@@ -1,0 +1,17 @@
+data_source,mode,point_id,checkpoint,speed_offpeak,speed_peak,latency_offpeak,latency_peak,speed_change_pct,latency_change_pct
+SIMULATED,cellular,1,Our room,24.69,18.14,48.77,61.22,-26.51,25.54
+SIMULATED,cellular,2,Corridor middle,21.03,15.35,53.15,62.04,-27.0,16.74
+SIMULATED,cellular,3,Corridor end,29.55,20.45,48.06,61.97,-30.78,28.94
+SIMULATED,cellular,4,Stairwell,14.69,9.12,61.93,79.76,-37.9,28.79
+SIMULATED,cellular,5,Room other floor,24.59,19.29,51.27,64.08,-21.56,24.98
+SIMULATED,cellular,6,Common room,10.4,7.66,69.23,83.77,-26.32,20.99
+SIMULATED,cellular,7,Hostel entrance,32.33,24.72,46.67,60.74,-23.55,30.14
+SIMULATED,cellular,8,Outside ~30 m,35.86,24.85,49.97,62.12,-30.7,24.3
+SIMULATED,wifi,1,Our room,49.6,4.46,31.71,221.8,-91.02,599.42
+SIMULATED,wifi,2,Corridor middle,49.44,4.57,31.51,219.56,-90.76,596.72
+SIMULATED,wifi,3,Corridor end,37.89,4.54,37.58,230.49,-88.01,513.34
+SIMULATED,wifi,4,Stairwell,25.55,3.98,50.99,261.8,-84.41,413.45
+SIMULATED,wifi,5,Room other floor,48.29,4.27,32.86,239.23,-91.15,627.94
+SIMULATED,wifi,6,Common room,48.02,3.58,32.42,282.91,-92.54,772.78
+SIMULATED,wifi,7,Hostel entrance,29.68,4.34,46.04,257.43,-85.39,459.15
+SIMULATED,wifi,8,Outside ~30 m,12.86,3.23,70.53,295.98,-74.9,319.69

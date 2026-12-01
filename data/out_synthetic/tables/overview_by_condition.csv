@@ -1,0 +1,5 @@
+data_source,mode,period,n,signal_mean,signal_std,latency_mean,latency_std,latency_median,speed_mean,speed_std,speed_median,failed,fail_rate
+SIMULATED,cellular,offpeak,1023,-101.934,6.713,53.829,16.628,49.9,23.643,14.931,20.266,1,0.001
+SIMULATED,cellular,peak,973,-101.737,6.93,67.247,19.334,64.0,17.266,11.078,15.157,2,0.002
+SIMULATED,wifi,offpeak,1018,-66.645,9.971,39.665,17.687,33.6,39.45,17.706,43.387,37,0.036
+SIMULATED,wifi,peak,940,-66.899,9.921,248.699,103.366,228.7,4.18,1.829,3.81,25,0.027

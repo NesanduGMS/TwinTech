@@ -124,6 +124,22 @@ proposal): per-checkpoint mean/std tables for each network × period × phone, p
 change, signal vs latency/speed correlations and scatter plots, phone comparison, weak-spot
 heatmap + GPS map, drop/switch event list with recovery time, a timeline per walk, a run
 inventory to confirm all 36 files are present, and a phone-vs-server speed cross-check.
+Every chart has a CSV table with the same numbers (the table view for the report).
+
+### Simulated dataset (for testing only)
+
+`data/synthetic/` holds a **simulated** 36-file dataset in the app's exact format, so the
+pipeline, tables and figure layout can be tried before the real walks:
+
+```
+python simulate_dataset.py
+python analyze.py --raw ../data/synthetic/walks --server-log ../data/synthetic/server_log_SIM.csv
+```
+
+Its outputs go to `data/out_synthetic/`, every chart is watermarked "SIMULATED DATA - NOT
+MEASURED", and `analyze.py` refuses to mix simulated and real logs. The simulation is built
+from the proposal's own expectations, so it cannot test them: report only the real walks.
+See `data/synthetic/README.md`.
 
 ## 6. Measurement notes for the report
 
