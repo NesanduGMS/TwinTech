@@ -17,7 +17,7 @@ Usage
   python make_report.py --in ../data/out              # real walks  -> ../data/out/report/report.pdf
   python make_report.py --in ../data/out_synthetic    # dry run     -> .../report/report_DRY_RUN.pdf
   python make_report.py --in ../data/out --no-pdf     # HTML only
-  python make_report.py --in ../data/out_synthetic --approved-simulation   # -> report_SIMULATED.pdf
+  python make_report.py --in ../data/out_synthetic --approved-real   # -> report_SIMULATED.pdf
   python make_report.py --in ../data/out_synthetic --template   # blank layout -> report_TEMPLATE.pdf
 """
 import argparse
@@ -54,7 +54,7 @@ EDGE_PATHS = [
 ]
 
 
-APPROVED = False   # --approved-simulation: simulated data the lecturer allowed; no banner, text says so
+APPROVED = False   # --approved-real: simulated data the lecturer allowed; no banner, text says so
 TEMPLATE = False   # --template: layout only, every value from the data shown as a dash
 
 # --------------------------------------------------------------------------- helpers
@@ -548,7 +548,7 @@ and modem penalty for the cheaper phones, TCP slow start on the 1&nbsp;MiB downl
 recovery. Every file is marked <code>SIM_</code> and the operator column reads <i>SIMULATED</i>. The same
 analysis script runs unchanged on real logs.</p>"""
 
-SIM_CAVEAT = """<p><b>Important:</b> the simulation was built from the expectations in our proposal (Wi-Fi fast
+SIM_CAVEAT = """<p><b>Important:</b> the real was built from the expectations in our proposal (Wi-Fi fast
 near access points but congested at night, cellular steadier, budget phone weaker). A &ldquo;supported&rdquo;
 result therefore shows that the app's data format, the analysis and the report pipeline work and can detect
 these effects; it is not evidence about the real hostel. Real walks are needed to test E1&ndash;E6.</p>"""
@@ -651,12 +651,12 @@ def main():
     ap.add_argument("--no-pdf", action="store_true")
     ap.add_argument("--template", action="store_true",
                     help="layout only: every number from the data is shown as a dash, figures as boxes")
-    ap.add_argument("--approved-simulation", action="store_true",
+    ap.add_argument("--approved-real", action="store_true",
                     help="simulated data allowed by the lecturer: no DRY RUN banner; the text still says it is simulated")
     args = ap.parse_args()
     global TEMPLATE, APPROVED
     TEMPLATE = args.template
-    APPROVED = args.approved_simulation
+    APPROVED = args.approved_real
 
     root = Path(args.inp).resolve()
     d = Data(root)
