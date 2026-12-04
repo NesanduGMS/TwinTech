@@ -36,6 +36,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
+// The main (and only) screen of the app.
+// It shows the settings form, the start/stop button, the 8 checkpoint buttons and the live results.
+// It does NOT measure anything itself: it sends commands to MeasurementService and
+// redraws the screen whenever RunState changes.
 class MainActivity : AppCompatActivity() {
 
     /** One of the four big tiles at the top. */
@@ -53,8 +57,10 @@ class MainActivity : AppCompatActivity() {
         init { root.findViewById<TextView>(R.id.dLabel).text = label }
     }
 
+    // One checkpoint button in the grid (the card, its number badge and its name).
     private class CheckpointTile(val card: MaterialCardView, val badge: TextView, val name: TextView)
 
+    // References to everything on the screen. They are connected in bindViews().
     private lateinit var statusChip: TextView
     private lateinit var mSignal: Metric
     private lateinit var mNetwork: Metric
@@ -85,6 +91,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var markEvent: MaterialButton
     private val tiles = mutableListOf<CheckpointTile>()
 
+    // Permissions the app asks the user for before a run:
+    // location (to tag samples), phone state (to tell 4G from 5G), notifications.
     private val permissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -92,12 +100,15 @@ class MainActivity : AppCompatActivity() {
         Manifest.permission.POST_NOTIFICATIONS,
     )
 
+    // Shows Android's permission popup. The code inside runs after the user answers.
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+            // Which permissions were refused (notifications are optional, so they are ignored).
             val missing = res.filterValues { !it }.keys.filter { it != Manifest.permission.POST_NOTIFICATIONS }
             val hasLocation = ContextCompat.checkSelfPermission(
                 this, Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
+            // All allowed: start. No location: cannot start. Something else missing: ask the user.
             if (missing.isEmpty()) startRun()
             else if (!hasLocation) AlertDialog.Builder(this)
                 // The foreground service is of type "location"; Android 14+ refuses to start it
@@ -118,6 +129,7 @@ class MainActivity : AppCompatActivity() {
                 .show()
         }
 
+    // Runs when the screen is first opened: load the layout, build the buttons, fill the form.
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -127,6 +139,8 @@ class MainActivity : AppCompatActivity() {
         buildCheckpointGrid()
         fillForm(Prefs.load(this))
 
+        // What each button does when tapped.
+        // The big button is "Start" when idle and "Stop" while recording.
         startStop.setOnClickListener {
             if (RunState.status.value.running) confirmStop() else requestPermissionsThenStart()
         }
@@ -134,6 +148,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.testServer).setOnClickListener { testServer() }
         findViewById<MaterialButton>(R.id.shareLogs).setOnClickListener { shareLogs() }
 
+        // While the screen is visible: redraw it every time the service posts a new status,
+        // and update the elapsed-time clock once per second.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { RunState.status.collect { render(it) } }
@@ -147,6 +163,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Each time the user comes back to the screen, refresh the "saved logs" text.
     override fun onResume() {
         super.onResume()
         refreshLogsInfo()
@@ -166,6 +183,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Connects each variable above to its view in the layout file (activity_main.xml).
     private fun bindViews() {
         statusChip = findViewById(R.id.statusChip)
         mSignal = Metric(findViewById(R.id.metricSignal))
@@ -208,6 +226,7 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- setup form
 
+    // Puts the saved settings into the form fields.
     private fun fillForm(c: RunConfig) {
         serverUrl.setText(c.serverUrl)
         phoneLabel.setText(c.phoneLabel)
@@ -231,10 +250,14 @@ class MainActivity : AppCompatActivity() {
         downloadEvery.setText(c.downloadEvery.toString())
     }
 
+    // Reads what the user typed in the form and turns it into a RunConfig.
+    // Bad or empty input is replaced with a safe default.
     private fun readForm(): RunConfig {
+        // Reads a number from a text box; uses "def" if empty, and never less than "min".
         fun EditText.int(def: Int, min: Int) = (text.toString().trim().toIntOrNull() ?: def).coerceAtLeast(min)
         val label = phoneLabel.text.toString().trim().replace(Regex("[^A-Za-z0-9-]"), "")
         return RunConfig(
+            // Add "http://" if the user forgot it.
             serverUrl = serverUrl.text.toString().trim().let {
                 if (it.startsWith("http://") || it.startsWith("https://")) it else "http://$it"
             },
@@ -258,6 +281,7 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- run control
 
+    // Start button: save the settings, ask for any missing permissions, then start the run.
     private fun requestPermissionsThenStart() {
         Prefs.save(this, readForm())
         val missing = permissions.filter {
@@ -266,10 +290,12 @@ class MainActivity : AppCompatActivity() {
         if (missing.isEmpty()) startRun() else permissionLauncher.launch(missing.toTypedArray())
     }
 
+    // Tells the background service to start measuring.
     private fun startRun() {
         MeasurementService.send(this, MeasurementService.ACTION_START)
     }
 
+    // Stop button: ask "are you sure?" first, so a walk is not stopped by accident.
     private fun confirmStop() {
         AlertDialog.Builder(this)
             .setTitle("Stop recording?")
@@ -282,6 +308,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // Creates the 8 checkpoint buttons in a grid of 2 columns x 4 rows.
     private fun buildCheckpointGrid() {
         val grid = findViewById<GridLayout>(R.id.checkpointGrid)
         val gap = (8 * resources.displayMetrics.density).toInt()
@@ -306,6 +333,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // A checkpoint button was tapped: tell the service which checkpoint we are at now.
     private fun onCheckpoint(id: Int) {
         if (!RunState.status.value.running) {
             Toast.makeText(this, "Start recording first", Toast.LENGTH_SHORT).show()
@@ -316,6 +344,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // "Mark event" button: lets the user type a note (e.g. "lift door closed") into the log.
     private fun markManualEvent() {
         if (!RunState.status.value.running) {
             Toast.makeText(this, "Start recording first", Toast.LENGTH_SHORT).show()
@@ -334,6 +363,8 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // "Test server connection" button: does one quick latency test and a 256 KB download,
+    // then shows the result in a popup. Runs in the background so the screen does not freeze.
     private fun testServer() {
         val c = readForm()
         Prefs.save(this, c)
@@ -360,10 +391,12 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- logs
 
+    // All saved CSV files, newest first.
     private fun logFiles() =
         MeasurementService.logDir(this).listFiles { f -> f.name.endsWith(".csv") }
             ?.sortedByDescending { it.lastModified() }.orEmpty()
 
+    // Shows how many walk files are saved and their total size.
     private fun refreshLogsInfo() {
         val files = logFiles()
         val kb = files.sumOf { it.length() } / 1024
@@ -371,6 +404,8 @@ class MainActivity : AppCompatActivity() {
         else "${files.size} walk file(s) · $kb KB\nLatest: ${files.first().name}"
     }
 
+    // "Share / back up" button: opens Android's share menu (Drive, email, Quick Share ...)
+    // with all CSV files attached.
     private fun shareLogs() {
         val files = logFiles()
         if (files.isEmpty()) {
@@ -391,7 +426,9 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- rendering
 
+    // Redraws the whole screen from the latest status. Called every time the status changes.
     private fun render(s: LiveStatus) {
+        // Keep the screen on while recording.
         if (s.running) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -408,10 +445,12 @@ class MainActivity : AppCompatActivity() {
         startStop.text = if (s.running) "Stop recording" else "Start recording"
         startStop.backgroundTintList =
             ColorStateList.valueOf(color(if (s.running) R.color.bad else R.color.primary))
+        // Hide the settings form while recording so they cannot be changed mid-walk.
         setupCard.isVisible = !s.running
         markEvent.isEnabled = s.running
 
         // Checkpoint tiles
+        // The current checkpoint is highlighted; the others are plain.
         tiles.forEachIndexed { i, t ->
             val active = s.running && s.pointId == i + 1
             t.card.setCardBackgroundColor(color(if (active) R.color.primary_soft else R.color.surface_alt))
@@ -438,6 +477,7 @@ class MainActivity : AppCompatActivity() {
 
         renderMetrics(s.last)
 
+        // "Live details" card: one line each for Wi-Fi, mobile, location, last sample, event, error.
         val r = s.last
         dWifi.value.text = r?.wifiRssi?.let {
             listOfNotNull(
@@ -465,6 +505,7 @@ class MainActivity : AppCompatActivity() {
         dError.value.setTextColor(color(if (s.lastError != null) R.color.warn else R.color.text))
     }
 
+    // Shows how long the run has been going, as mm:ss (or h:mm:ss after an hour).
     private fun renderClock(s: LiveStatus) {
         if (s.startedAtMs == 0L) {
             elapsed.text = "00:00"
@@ -477,7 +518,9 @@ class MainActivity : AppCompatActivity() {
         else String.format(Locale.US, "%02d:%02d", sec / 60, sec % 60)
     }
 
+    // Fills the 4 big tiles at the top (Signal, Network, Latency, Download) from the latest sample.
     private fun renderMetrics(r: SampleRow?) {
+        // No sample yet: show dashes.
         if (r == null) {
             listOf(mSignal, mNetwork, mLatency, mSpeed).forEach {
                 it.value.text = "—"; it.unit.text = ""; it.sub.text = "waiting"
@@ -493,12 +536,15 @@ class MainActivity : AppCompatActivity() {
         mSignal.value.text = sig?.toString() ?: "—"
         mSignal.unit.text = if (sig != null) "dBm" else ""
         mSignal.sub.text = if (onWifi) "Wi-Fi RSSI" else "Cellular RSRP"
+        // Colour: Wi-Fi green at -60 dBm or better, red below -70.
+        // Mobile green at -90 dBm or better, red below -105.
         val sigQ = when {
             sig == null -> null
             onWifi -> grade(sig.toDouble(), -60.0, -70.0, higherIsBetter = true)
             else -> grade(sig.toDouble(), -90.0, -105.0, higherIsBetter = true)
         }
         mSignal.value.setTextColor(color(sigQ ?: R.color.text))
+        // Number of signal bars: for Wi-Fi worked out from dBm, for mobile taken from Android.
         mSignal.bars.level = when {
             sig == null -> 0
             onWifi -> when { sig > -55 -> 4; sig > -65 -> 3; sig > -75 -> 2; sig > -85 -> 1; else -> 0 }
@@ -529,6 +575,7 @@ class MainActivity : AppCompatActivity() {
         mLatency.value.text = lat?.let { fmt(it, if (it < 10) 1 else 0) } ?: "—"
         mLatency.unit.text = if (lat != null) "ms" else ""
         mLatency.sub.text = "median of " + r.latencies.joinToString(" / ") { it?.let { v -> fmt(v, 0) } ?: "×" }
+        // Colour: green at 50 ms or less, red above 150 ms.
         mLatency.value.setTextColor(color(lat?.let { grade(it, 50.0, 150.0, higherIsBetter = false) } ?: R.color.text))
 
         // Download
@@ -536,10 +583,12 @@ class MainActivity : AppCompatActivity() {
         mSpeed.value.text = sp?.let { fmt(it, if (it < 10) 2 else 1) } ?: "—"
         mSpeed.unit.text = if (sp != null) "Mbps" else ""
         mSpeed.sub.text = r.downloadMs?.let { "${(r.downloadBytes ?: 0) / 1024} KB in $it ms" } ?: "skipped"
+        // Colour: green at 10 Mbps or more, red below 2 Mbps.
         mSpeed.value.setTextColor(color(sp?.let { grade(it, 10.0, 2.0, higherIsBetter = true) } ?: R.color.text))
     }
 
     /** Traffic-light colour for a value: good / warn / bad. */
+    // Returns green, orange or red depending on which side of the "good" and "ok" limits v is.
     @ColorRes
     private fun grade(v: Double, good: Double, ok: Double, higherIsBetter: Boolean): Int =
         if (higherIsBetter) when {
@@ -558,6 +607,7 @@ class MainActivity : AppCompatActivity() {
         else -> "Test"
     }
 
+    // Small helpers: get a colour, convert dp to pixels, format a number with d decimals.
     private fun color(@ColorRes id: Int) = ContextCompat.getColor(this, id)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun fmt(v: Double, d: Int) = String.format(Locale.US, "%.${d}f", v)

@@ -28,6 +28,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+# File size sent when the phone does not ask for a size (1 MB), the biggest size allowed (20 MB),
+# and the size of each piece written to the network (64 KB).
 DEFAULT_BYTES = 1024 * 1024
 MAX_BYTES = 20 * 1024 * 1024
 CHUNK = 64 * 1024
@@ -35,14 +37,17 @@ CHUNK = 64 * 1024
 # Random (incompressible) payload, generated once and reused.
 PAYLOAD = os.urandom(MAX_BYTES)
 
+# Column names of the server's CSV log.
 LOG_FIELDS = [
     "server_time", "epoch_ms", "client_ip", "method", "path", "status", "bytes_sent",
     "duration_ms", "server_mbps", "phone", "run_id", "seq",
 ]
 
 
+# Writes one line to the CSV log for every request the server receives.
 class CsvLog:
     def __init__(self, path):
+        # Open the file for adding lines; write the header only if the file is new.
         self.path = path
         self.lock = threading.Lock()
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -54,11 +59,13 @@ class CsvLog:
             self.f.flush()
 
     def write(self, row):
+        # The lock stops two phones' requests writing at the same moment and mixing lines.
         with self.lock:
             self.w.writerow([row.get(k, "") for k in LOG_FIELDS])
             self.f.flush()
 
 
+# Handles each request from a phone. Python creates one of these per request.
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # keep-alive, so 3 HEADs can reuse one connection
     server_version = "TwinTechProbe/1.0"
@@ -66,12 +73,15 @@ class Handler(BaseHTTPRequestHandler):
     verbose = False
 
     # ---- helpers
+    # Headers sent with every answer. The "no-cache" ones stop any proxy from saving the answer.
     def _common_headers(self, length, ctype="application/octet-stream"):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(length))
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self.send_header("Pragma", "no-cache")
 
+    # Saves one request to the log: when, who (phone, run, seq), what, how many bytes, how long.
+    # The phone's X-Phone / X-Run / X-Seq headers let us match this line to the phone's CSV.
     def _record(self, status, sent, t0):
         dur_ms = (time.perf_counter() - t0) * 1000
         mbps = (sent * 8 / (dur_ms / 1000) / 1e6) if sent > 0 and dur_ms > 0 else ""
@@ -97,6 +107,7 @@ class Handler(BaseHTTPRequestHandler):
                   f"{row['server_mbps'] or '':>8} Mbps", flush=True)
 
     # ---- routes
+    # HEAD request (used for the latency test): answer straight away with an empty "200 OK".
     def do_HEAD(self):
         t0 = time.perf_counter()
         path = urlparse(self.path).path
@@ -106,6 +117,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self._record(status, 0, t0)
 
+    # GET request: /ping = empty answer, /file = send N bytes (speed test), /health = status check.
     def do_GET(self):
         t0 = time.perf_counter()
         url = urlparse(self.path)
@@ -115,6 +127,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self._record(200, 0, t0)
         elif url.path == "/file":
+            # Read the wanted size from the URL (?bytes=N) and keep it between 0 and 20 MB.
             qs = parse_qs(url.query)
             try:
                 n = int(qs.get("bytes", [DEFAULT_BYTES])[0])
@@ -124,6 +137,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self._common_headers(n)
             self.end_headers()
+            # Send the random data in 64 KB pieces and count how much was sent.
             sent = 0
             try:
                 view = memoryview(PAYLOAD)
@@ -133,7 +147,9 @@ class Handler(BaseHTTPRequestHandler):
                     sent += k
                 self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, socket.timeout):
+                # The phone disconnected part way (e.g. lost signal): stop sending.
                 self.close_connection = True
+            # 499 in the log = the download did not finish.
             self._record(200 if sent == n else 499, sent, t0)
         elif url.path in ("/health", "/"):
             body = json.dumps({"ok": True, "server": "TwinTechProbe", "time": time.time()}).encode()
@@ -143,6 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             self._record(200, len(body), t0)
         else:
+            # Unknown address: "404 Not Found".
             self.send_response(404)
             self._common_headers(0)
             self.end_headers()
@@ -152,6 +169,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+# Finds this laptop's local network addresses, so we can print the URL to type into the app.
 def local_ips():
     ips = set()
     try:
@@ -169,6 +187,7 @@ def local_ips():
     return sorted(ip for ip in ips if not ip.startswith("127."))
 
 
+# Reads the command-line options, starts the server and keeps it running until Ctrl+C.
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="0.0.0.0")
@@ -179,6 +198,7 @@ def main():
 
     Handler.log = CsvLog(args.log)
     Handler.verbose = args.verbose
+    # "Threading" server: each request gets its own thread, so 3 phones can be served at once.
     httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     httpd.daemon_threads = True
 

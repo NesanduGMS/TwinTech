@@ -15,9 +15,11 @@ data class RunConfig(
     val downloadKb: Int,
 )
 
+// Saves and loads the run settings on the phone, so they are still there next time the app opens.
 object Prefs {
     private const val FILE = "netprobe"
 
+    // Reads the saved settings. If something was never saved, the default value is used.
     fun load(ctx: Context): RunConfig {
         val p = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         return RunConfig(
@@ -32,6 +34,7 @@ object Prefs {
         )
     }
 
+    // Writes all settings to the phone's storage.
     fun save(ctx: Context, c: RunConfig) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .putString("serverUrl", c.serverUrl)
@@ -46,12 +49,14 @@ object Prefs {
     }
 
     /** Short tag for the three study phones; falls back to the model name. */
+    // Looks at the phone's model number to fill in S25U / A36 / A15 automatically.
     fun defaultPhoneLabel(): String {
         val m = Build.MODEL.uppercase()
         return when {
             m.startsWith("SM-S938") -> "S25U"
             m.startsWith("SM-A366") -> "A36"
             m.startsWith("SM-A155") || m.startsWith("SM-A156") -> "A15"
+            // Any other phone: use its model name, keeping only letters, numbers and "-".
             else -> Build.MODEL.replace(Regex("[^A-Za-z0-9-]"), "")
         }
     }

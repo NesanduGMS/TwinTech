@@ -7,18 +7,22 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** Which radio the probes must go through. */
+// The three test modes the user can pick on the main screen.
+// "key" is the short name saved in the CSV, "label" is the text shown on screen.
 enum class ProbeMode(val key: String, val label: String) {
     WIFI("wifi", "Wi-Fi only"),
     CELLULAR("cellular", "Mobile only"),
     AUTO("auto", "Default network");
 
     companion object {
+        // Turns a saved key (e.g. "wifi") back into a mode. Uses Wi-Fi if the key is unknown.
         fun fromKey(k: String?) = entries.firstOrNull { it.key == k } ?: WIFI
     }
 }
 
 /** The 8 marked checkpoints of the hostel route (proposal section 3). */
 object Checkpoints {
+    // Checkpoint 1 is the first name in this list, checkpoint 8 is the last.
     val names = listOf(
         "Our room",
         "Corridor middle",
@@ -30,6 +34,7 @@ object Checkpoints {
         "Outside ~30 m",
     )
 
+    // Gets the name of a checkpoint from its number. Returns "none" for 0 (before the first tap).
     fun name(id: Int): String = names.getOrNull(id - 1) ?: "none"
 }
 
@@ -37,6 +42,8 @@ object Checkpoints {
  * One CSV row. row_type is "sample" (every interval) or "event"
  * (checkpoint tap, network drop / switch, recovery, run start/stop).
  */
+// Every field below becomes one column in the CSV file.
+// A "?" type means the value can be empty (for example, no download on this sample).
 class SampleRow(
     var epochMs: Long = System.currentTimeMillis(),
     var rowType: String = "sample",
@@ -95,9 +102,12 @@ class SampleRow(
             else -> null
         }
 
+    // Turns this row into one line of CSV text.
     fun toCsv(): String {
+        // Time in a readable format, e.g. 2026-11-23T20:45:59.664+05:30
         val ts = OffsetDateTime.ofInstant(Instant.ofEpochMilli(epochMs), ZoneId.systemDefault())
             .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        // The values must be in the same order as the HEADER list below.
         val values = listOf(
             ts, epochMs, rowType, event, eventDetail, seq,
             runId, phone, model, android, operator, mode, period, repetition, pointId, pointName,
@@ -113,10 +123,12 @@ class SampleRow(
             locAgeS?.let { fmt(it, 1) },
             recoveryMs, sampleMs, error,
         )
+        // Empty values become empty cells; values are joined with commas.
         return values.joinToString(",") { esc(it?.toString() ?: "") }
     }
 
     companion object {
+        // The first line of every CSV file: the 46 column names.
         val HEADER = listOf(
             "timestamp", "epoch_ms", "row_type", "event", "event_detail", "seq",
             "run_id", "phone", "model", "android", "operator", "mode", "period", "repetition",
@@ -130,8 +142,10 @@ class SampleRow(
             "recovery_ms", "sample_ms", "error",
         ).joinToString(",")
 
+        // Formats a number with d decimal places, always with a "." (not a ",").
         private fun fmt(v: Double, d: Int) = String.format(Locale.US, "%.${d}f", v)
 
+        // If a value contains a comma, quote or new line, wrap it in quotes so the CSV stays valid.
         private fun esc(s: String): String =
             if (s.any { it == ',' || it == '"' || it == '\n' || it == '\r' })
                 "\"" + s.replace("\"", "\"\"") + "\"" else s
